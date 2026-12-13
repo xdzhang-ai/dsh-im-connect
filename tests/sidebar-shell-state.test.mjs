@@ -43,3 +43,12 @@ test('普通会话变化仍跟随任务，但会话行点击不能被当作新�
   current = 'another-normal'
   assert.equal(f.selected(f.render()), 'tasks')
 })
+
+test('嵌套在其他切换器的官方树里时只透传官方树，不再画第二条页签条', () => {
+  const values = new Map()
+  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) }
+  const shell = createImShellHarness(storage, undefined, { nestedInRail: true })
+  const tree = shell.render({ nativeTabs: { getTabs: () => [], getRevision: () => 0, subscribe: () => () => {} } })
+  assert.equal(tree.type, 'official-tree')
+  assert.equal((tree.props.children ?? []).some(child => child?.type === 'segmented-tabs'), false)
+})

@@ -57,6 +57,8 @@ function fixture() {
     installChannelGroupOption: () => () => {}, installChannelGroupMenu: options => { menu = options; return () => {} },
     ChannelTreeGuard: 'guard', ChannelUnavailable: 'unavailable',
     fallbackT: key => key, noopChannelAction() {}, channelAddFlow() {},
+    // 官方树在本插件外壳外渲染时不属于嵌套 rail；嵌套标记由 sidebar-shell-harness 单独覆盖。
+    ImRailContext: { Provider: 'rail-provider' }, useContext: () => false,
   }
   const View = new Function(...Object.keys(env), `${viewCode}; return ChannelOfficialView;`)(...Object.values(env))
   const props = {
@@ -119,7 +121,9 @@ test('官方会话 store 就绪前不挂载频道树，就绪后直接从 store 
   const ready = f.render()
   const bodyReady = ready.tree.props.children[0].props.children.at(-1)
   assert.equal(bodyReady.type, 'guard')
-  const official = bodyReady.props.children[0]
+  // 官方树现在包在 ImRailContext.Provider 里（嵌套切换器据此识别），断言前先取出它。
+  const railProvider = bodyReady.props.children[0]
+  const official = railProvider.type === 'rail-provider' ? railProvider.props.children[0] : railProvider
   const filtered = official.props.useSessions(state => state)
   assert.deepEqual(filtered.ids, ['im:wecom_test:dm:1:a', 'im:wecom_test:dm:2:b', 'adopted-id'])
   assert.equal(filtered.byId['im:wecom_test:dm:1:a'].blank, false)

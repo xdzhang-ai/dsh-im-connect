@@ -414,7 +414,7 @@ test('client.js 导出的 threadSessions 行为映射与保存平台门控严格
       __ModuleLoader__: {
         load: ({ factory }) => {
           const fakeRequire = (id) => {
-            if (id === 'react') return { createElement: () => null, Component: class {}, useState: () => [], useEffect: () => {}, useLayoutEffect: () => {}, useCallback: () => {}, useMemo: () => {}, useRef: () => ({}), useSyncExternalStore: () => {} }
+            if (id === 'react') return { createElement: () => null, Component: class {}, useState: () => [], useEffect: () => {}, useLayoutEffect: () => {}, useCallback: () => {}, useMemo: () => {}, useRef: () => ({}), useSyncExternalStore: () => {}, useContext: () => false, createContext: () => ({ Provider: 'rail-provider' }) }
             if (id === 'react-dom') return {}
             return {}
           }

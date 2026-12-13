@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { extractBlock } from './sidebar-lifecycle-harness.mjs'
 
-export function createImShellHarness(storage, source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')) {
+export function createImShellHarness(storage, source = readFileSync(new URL('../client.js', import.meta.url), 'utf8'), { nestedInRail = false } = {}) {
   const membership = source.slice(source.indexOf('    let channelSessionIds'), source.indexOf('    const api ='))
   const helpers = new Function(membership + '; return { followSidebarTab, isHostNewSessionControl, resolveSidebarTab };')()
   const body = extractBlock(source, '    function SessionSwitcher(props)', '    function sidebarOccupantName', 'IM 外壳')
@@ -15,6 +15,8 @@ export function createImShellHarness(storage, source = readFileSync(new URL('../
     document: { addEventListener: (_, fn) => listeners.add(fn), removeEventListener: (_, fn) => listeners.delete(fn) },
     subscribeChannelMembership: () => () => {}, channelMembershipSnapshot: () => 0,
     useSyncExternalStore: (_, snapshot) => snapshot(), useMemo: fn => fn(), useCallback: fn => fn,
+    // 嵌套切换器由 ImRailContext 标记；按用例返回，验证嵌套时只透传官方树。
+    ImRailContext: { Provider: 'rail-provider' }, useContext: () => nestedInRail,
     useState(initial) {
       const index = cursor++
       if (!(index in state)) state[index] = typeof initial === 'function' ? initial() : initial
